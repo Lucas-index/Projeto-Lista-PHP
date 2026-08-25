@@ -1,0 +1,35 @@
+[
+    {
+        "id": 1,
+        "titulo": "Estudar API REST",
+        "concluida": false,
+        "criada_em": "2026-08-25 09:00:00",
+        "atualizada_em": "2026-08-25 16:36:51"
+    },
+    {
+        "id": 2,
+        "titulo": "Testar endpoints com Postman",
+        "concluida": false,
+        "criada_em": "2026-08-25 09:15:00",
+        "atualizada_em": "2026-08-25 16:37:39"
+    },
+    {
+        "id": 3,
+        "titulo": "Testar endpoints com Insomnia",
+        "concluida": false,
+        "criada_em": "2026-08-25 09:30:00",
+        "atualizada_em": "2026-08-25 16:37:23"
+    },
+    {
+        "id": 4,
+        "titulo": "Estudar PHP",
+        "concluida": true,
+        "criada_em": "2026-08-25 14:08:50"
+    },
+    {
+        "id": 5,
+        "titulo": "Fazer o slide",
+        "concluida": false,
+        "criada_em": "2026-08-25 14:40:23"
+    }
+]

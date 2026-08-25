@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>API de Tarefas — Mapa Conceitual</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface:       #fcfcfb;
+    --page:          #f9f9f7;
+    --ink:           #0b0b0b;
+    --ink-2:         #52514e;
+    --muted:         #898781;
+    --rule:          #e1e0d9;
+    --ring:          rgba(11,11,11,.10);
+    --c1:            #2a78d6;
+    --c2:            #eb6834;
+    --c3:            #1baf7a;
+    --c4:            #eda100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface:     #1a1a19;
+      --page:        #0d0d0d;
+      --ink:         #ffffff;
+      --ink-2:       #c3c2b7;
+      --muted:       #898781;
+      --rule:        #2c2c2a;
+      --ring:        rgba(255,255,255,.10);
+      --c1:          #3987e5;
+      --c2:          #d95926;
+      --c3:          #199e70;
+      --c4:          #c98500;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface:     #1a1a19;
+    --page:        #0d0d0d;
+    --ink:         #ffffff;
+    --ink-2:       #c3c2b7;
+    --muted:       #898781;
+    --rule:        #2c2c2a;
+    --ring:        rgba(255,255,255,.10);
+    --c1:          #3987e5;
+    --c2:          #d95926;
+    --c3:          #199e70;
+    --c4:          #c98500;
+  }
+
+  html, body { background: var(--page); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; padding: 32px 16px 56px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  header.page { display:flex; align-items:flex-end; justify-content:space-between;
+    gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+  header.page h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  header.page p  { font-size: 13px; color: var(--ink-2); margin: 4px 0 0; }
+  .tools { display:flex; gap:8px; }
+  .tools button { font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .tools button:hover { border-color: var(--ink-2); }
+
+  .chart { background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 14px; padding: 20px; }
+  .chart svg { width: 100%; height: auto; display:block; }
+
+  .legend { display:flex; flex-wrap:wrap; gap: 18px 24px;
+    margin-top: 16px; padding: 12px 14px;
+    background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; }
+  .legend-item { display:flex; align-items:center; gap: 8px;
+    font-size: 13px; color: var(--ink-2); }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; }
+  .legend code { font: inherit; color: var(--ink); }
+
+  .node-card rect { fill: var(--surface); stroke-width: 1.5; }
+  .node-card.root rect   { fill: var(--ink); }
+  .node-card .method { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .04em; }
+  .node-card .route  { font: 500 14px/1.2 system-ui, sans-serif; fill: var(--ink); }
+  .node-card .desc   { font: 400 11px/1.3 system-ui, sans-serif; fill: var(--ink-2); }
+  .node-card.root .route  { fill: var(--surface); }
+  .node-card.root .method { fill: var(--ink-2); }
+  .node-card.root .desc   { fill: var(--ink-2); }
+  .edge  { fill: none; stroke: var(--rule); stroke-width: 1.25; }
+  .edge-glow { fill: none; stroke-width: 4; opacity: .15; }
+  .branch-label { font: 500 10px/1 system-ui, sans-serif; fill: var(--muted);
+    letter-spacing: .06em; text-transform: uppercase; }
+  .footer-note { font-size: 12px; color: var(--muted); margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <div>
+      <h1>API de Tarefas — árvore de rotas</h1>
+      <p>Como um cliente chega em cada endpoint a partir de <code style="font:inherit;color:var(--ink)">/</code>.</p>
+    </div>
+    <div class="tools">
+      <button data-theme-set="light">Claro</button>
+      <button data-theme-set="dark">Escuro</button>
+      <button data-theme-set="auto">Auto</button>
+    </div>
+  </header>
+
+  <div class="chart">
+    <svg viewBox="0 0 1080 640" role="img" aria-label="Mapa conceitual das rotas da API de Tarefas">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+                markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="var(--rule)"/>
+        </marker>
+      </defs>
+      <g class="node-card root">
+        <rect x="430" y="30" width="220" height="74" rx="14" ry="14"
+              stroke="var(--ink)"/>
+        <text class="method" x="540" y="56" text-anchor="middle">ENDPOINT RAIZ</text>
+        <text class="route"  x="540" y="78" text-anchor="middle">GET /</text>
+        <text class="desc"   x="540" y="96" text-anchor="middle">menu de ajuda</text>
+      </g>
+
+      <g class="node-card root">
+        <rect x="430" y="30" width="220" height="74" rx="14" ry="14"
+              stroke="var(--ink)"/>
+        <text class="method" x="540" y="56" text-anchor="middle">ENDPOINT RAIZ</text>
+        <text class="route"  x="540" y="78" text-anchor="middle">GET /</text>
+        <text class="desc"   x="540" y="96" text-anchor="middle">menu de ajuda</text>
+      </g>
+
+      <g class="node-card">
+        <rect x="70"  y="200" width="190" height="74" rx="12" ry="12" stroke="var(--c1)"/>
+        <text class="method" x="165" y="226" text-anchor="middle" fill="var(--c1)">GET</text>
+        <text class="route"  x="165" y="247" text-anchor="middle">/tasks</text>
+        <text class="desc"   x="165" y="263" text-anchor="middle">listar todas</text>
+      </g>
+
+      <!-- POST (orange) -->
+      <g class="node-card">
+        <rect x="320" y="200" width="190" height="74" rx="12" ry="12" stroke="var(--c2)"/>
+        <text class="method" x="415" y="226" text-anchor="middle" fill="var(--c2)">POST</text>
+        <text class="route"  x="415" y="247" text-anchor="middle">/tasks</text>
+        <text class="desc"   x="415" y="263" text-anchor="middle">criar nova</text>
+      </g>
+
+      <!-- PUT  (aqua) -->
+      <g class="node-card">
+        <rect x="570" y="200" width="190" height="74" rx="12" ry="12" stroke="var(--c3)"/>
+        <text class="method" x="665" y="226" text-anchor="middle" fill="var(--c3)">PUT</text>
+        <text class="route"  x="665" y="247" text-anchor="middle">/tasks/{id}</text>
+        <text class="desc"   x="665" y="263" text-anchor="middle">atualizar existente</text>
+      </g>
+
+      <!-- DELETE (yellow) -->
+      <g class="node-card">
+        <rect x="820" y="200" width="190" height="74" rx="12" ry="12" stroke="var(--c4)"/>
+        <text class="method" x="915" y="226" text-anchor="middle" fill="var(--c4)">DELETE</text>
+        <text class="route"  x="915" y="247" text-anchor="middle">/tasks/{id}</text>
+        <text class="desc"   x="915" y="263" text-anchor="middle">remover</text>
+      </g>
+
+      <path class="edge" d="M500,104 C 500,140 165,160 165,200" marker-end="url(#arrow)"/>
+      <path class="edge" d="M540,104 C 540,150 415,160 415,200" marker-end="url(#arrow)"/>
+      <path class="edge" d="M580,104 C 580,140 665,160 665,200" marker-end="url(#arrow)"/>
+      <path class="edge" d="M620,104 C 620,140 915,160 915,200" marker-end="url(#arrow)"/>
+      <g class="node-card">
+        <rect x="40"  y="380" width="250" height="110" rx="10" ry="10" stroke="var(--c1)"/>
+        <text class="method" x="165" y="404" text-anchor="middle" fill="var(--c1)">EXEMPLO GET</text>
+        <text class="route"  x="165" y="424" text-anchor="middle">GET /tasks/1</text>
+        <text class="desc"   x="55"  y="448">→ 200 com a task 1 em JSON</text>
+        <text class="desc"   x="55"  y="464">→ 404 se o id não existir</text>
+        <text class="desc"   x="55"  y="480">curl http://…/tasks/1</text>
+      </g>
+
+      <g class="node-card">
+        <rect x="320" y="380" width="250" height="110" rx="10" ry="10" stroke="var(--c2)"/>
+        <text class="method" x="445" y="404" text-anchor="middle" fill="var(--c2)">EXEMPLO POST</text>
+        <text class="route"  x="445" y="424" text-anchor="middle">POST /tasks</text>
+        <text class="desc"   x="335" y="448">body: { "titulo": "Estudar",</text>
+        <text class="desc"   x="335" y="464">       "concluida": false }</text>
+        <text class="desc"   x="335" y="480">→ 201 com a task criada + id</text>
+      </g>
+
+      <g class="node-card">
+        <rect x="600" y="380" width="250" height="110" rx="10" ry="10" stroke="var(--c3)"/>
+        <text class="method" x="725" y="404" text-anchor="middle" fill="var(--c3)">EXEMPLO PUT</text>
+        <text class="route"  x="725" y="424" text-anchor="middle">PUT /tasks/1</text>
+        <text class="desc"   x="615" y="448">body: { "concluida": true }</text>
+        <text class="desc"   x="615" y="464">→ 200 com a task atualizada</text>
+        <text class="desc"   x="615" y="480">→ 400 se faltar o id na URL</text>
+      </g>
+
+      <g class="node-card">
+        <rect x="880" y="380" width="170" height="110" rx="10" ry="10" stroke="var(--c4)"/>
+        <text class="method" x="965" y="404" text-anchor="middle" fill="var(--c4)">EXEMPLO DELETE</text>
+        <text class="route"  x="965" y="424" text-anchor="middle">DELETE /tasks/1</text>
+        <text class="desc"   x="965" y="448" text-anchor="middle">→ 200 OK</text>
+        <text class="desc"   x="965" y="464" text-anchor="middle">→ 404 se não existe</text>
+        <text class="desc"   x="965" y="480" text-anchor="middle">corpo vazio</text>
+      </g>
+
+      <path class="edge" d="M165,274 L165,380" marker-end="url(#arrow)"/>
+      <path class="edge" d="M445,274 L445,380" marker-end="url(#arrow)"/>
+      <path class="edge" d="M725,274 L725,380" marker-end="url(#arrow)"/>
+      <path class="edge" d="M915,274 L915,380" marker-end="url(#arrow)"/>
+
+      <text class="branch-label" x="22" y="242" transform="rotate(-90 22 242)">leitura</text>
+      <text class="branch-label" x="22" y="416" transform="rotate(-90 22 416)">escrita</text>
+      <g>
+        <rect x="380" y="540" width="320" height="74" rx="12" ry="12"
+              fill="none" stroke="var(--rule)" stroke-dasharray="4 4"/>
+        <text class="method" x="540" y="566" text-anchor="middle"
+              fill="var(--ink-2)">PERSISTÊNCIA</text>
+        <text class="route"  x="540" y="586" text-anchor="middle">data/tasks.json</text>
+        <text class="desc"   x="540" y="604" text-anchor="middle">única lista · sem listas/coleções</text>
+      </g>
+
+      <path class="edge" d="M540,490 L540,540" stroke-dasharray="3 3"
+            marker-end="url(#arrow)"/>
+    </svg>
+  </div>
+  <div class="legend" role="list">
+    <div class="legend-item" role="listitem">
+      <span class="legend-swatch" style="background:var(--c1)"></span>
+      <code>GET</code> &nbsp;leitura (idempotente)
+    </div>
+    <div class="legend-item" role="listitem">
+      <span class="legend-swatch" style="background:var(--c2)"></span>
+      <code>POST</code> &nbsp;criação
+    </div>
+    <div class="legend-item" role="listitem">
+      <span class="legend-swatch" style="background:var(--c3)"></span>
+      <code>PUT</code> &nbsp;atualização
+    </div>
+    <div class="legend-item" role="listitem">
+      <span class="legend-swatch" style="background:var(--c4)"></span>
+      <code>DELETE</code> &nbsp;remoção
+    </div>
+  </div>
+
+  <p class="footer-note">
+    Hierarquia: raiz → método → endpoint → exemplo. Cores só carregam o método;
+    o texto sempre traz o verbo HTTP e a rota completa, então a leitura
+    funciona mesmo impressa em preto e branco.
+  </p>
+</div>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('[data-theme-set]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.dataset.themeSet;
+      if (v === 'auto') root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', v);
+    });
+  });
+</script>
+</body>
+</html>
