@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tarefas — Front da API</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --surface:   #fcfcfb;
+    --page:      #f9f9f7;
+    --ink:       #0b0b0b;
+    --ink-2:     #52514e;
+    --muted:     #898781;
+    --rule:      #e1e0d9;
+    --c-get:     #2a78d6;
+    --c-post:    #eb6834;
+    --c-put:     #1baf7a;
+    --c-del:     #eda100;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --surface:   #1a1a19;
+      --page:      #0d0d0d;
+      --ink:       #ffffff;
+      --ink-2:     #c3c2b7;
+      --muted:     #898781;
+      --rule:      #2c2c2a;
+      --c-get:     #3987e5;
+      --c-post:    #d95926;
+      --c-put:     #199e70;
+      --c-del:     #c98500;
+    }
+  }
+  :root[data-theme="dark"] {
+    --surface:   #1a1a19;
+    --page:      #0d0d0d;
+    --ink:       #ffffff;
+    --ink-2:     #c3c2b7;
+    --muted:     #898781;
+    --rule:      #2c2c2a;
+    --c-get:     #3987e5;
+    --c-post:    #d95926;
+    --c-put:     #199e70;
+    --c-del:     #c98500;
+  }
+
+  html, body { background: var(--page); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { margin: 0; padding: 32px 16px 56px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  header { display:flex; align-items:flex-end; justify-content:space-between;
+    gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  header h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  header p  { font-size: 13px; color: var(--ink-2); margin: 4px 0 0; }
+  .tools { display:flex; gap:6px; }
+  .tools button { font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .tools button:hover { border-color: var(--ink-2); }
+
+  .card { background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 14px; padding: 18px; }
+
+  form.create { display:flex; gap: 8px; margin-bottom: 18px; }
+  form.create input { flex: 1; font: inherit; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 8px; padding: 9px 12px; }
+  form.create input:focus { outline: 2px solid var(--c-get); outline-offset: -1px; }
+  form.create button { font: inherit; font-weight: 500; color: #fff;
+    background: var(--c-post); border: 0; border-radius: 8px;
+    padding: 9px 16px; cursor: pointer; }
+  form.create button:hover { filter: brightness(1.05); }
+
+  .filters { display:flex; gap:6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filters button { font: inherit; font-size: 13px; color: var(--ink-2);
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  .filters button[aria-pressed="true"] {
+    color: var(--ink); border-color: var(--ink); }
+
+  ul.tasks { list-style: none; padding: 0; margin: 0;
+    display: flex; flex-direction: column; gap: 2px; }
+  li.task { display:grid; grid-template-columns: 28px 1fr auto auto;
+    align-items: center; gap: 10px; padding: 10px 4px;
+    border-top: 1px solid var(--rule); }
+  li.task:first-child { border-top: 0; }
+  li.task .title { font-size: 14px; color: var(--ink); }
+  li.task.done .title { text-decoration: line-through; color: var(--muted); }
+  li.task .meta  { font-size: 11px; color: var(--muted); }
+  li.task .badge { font: 600 10px/1 system-ui, sans-serif; letter-spacing: .04em;
+    color: var(--ink-2); padding: 3px 6px; border: 1px solid var(--rule);
+    border-radius: 4px; }
+
+  .check { width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--rule); background: transparent;
+    cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .check:hover { border-color: var(--c-put); }
+  .check[aria-pressed="true"] { background: var(--c-put); border-color: var(--c-put); }
+  .check[aria-pressed="true"]::after {
+    content: ""; width: 8px; height: 4px;
+    border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translate(0, -1px); }
+
+  .icon-btn { width: 30px; height: 30px; border-radius: 6px;
+    background: transparent; border: 1px solid transparent;
+    cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .icon-btn:hover { background: var(--rule); }
+  .icon-btn.del:hover { background: var(--c-del); }
+  .icon-btn svg { width: 14px; height: 14px; stroke: var(--ink-2); fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .icon-btn.del:hover svg { stroke: #0b0b0b; }
+
+  .empty, .error { font-size: 13px; color: var(--muted);
+    padding: 24px 0; text-align: center; }
+  .error { color: #b13434; }
+
+  .edit-input { font: inherit; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--c-get); border-radius: 6px;
+    padding: 4px 8px; width: 100%; }
+
+  .legend { display:flex; flex-wrap: wrap; gap: 14px;
+    margin-top: 18px; font-size: 12px; color: var(--ink-2); }
+  .legend-item { display:flex; align-items: center; gap: 6px; }
+  .legend-swatch { width: 9px; height: 9px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Minhas Tarefas</h1>
+      <p>Front-end chamando a API em <code style="font:inherit;color:var(--ink)">http://localhost:8000</code></p>
+    </div>
+    <div class="tools">
+      <button data-theme-set="light" title="Tema claro">☀</button>
+      <button data-theme-set="dark"  title="Tema escuro">☾</button>
+      <button data-theme-set="auto"  title="Seguir sistema">◐</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <form class="create" id="form-create" autocomplete="off">
+      <input type="text" id="input-titulo" placeholder="O que precisa ser feito?" required>
+      <button type="submit">Adicionar</button>
+    </form>
+
+    <div class="filters" role="tablist" aria-label="Filtro">
+      <button data-filter="todas"      aria-pressed="true">Todas</button>
+      <button data-filter="pendentes"  aria-pressed="false">Pendentes</button>
+      <button data-filter="concluidas" aria-pressed="false">Concluídas</button>
+    </div>
+
+    <ul class="tasks" id="task-list" aria-live="polite"></ul>
+    <p class="empty" id="empty-msg" hidden>Nenhuma tarefa por aqui.</p>
+    <p class="error" id="error-msg" hidden></p>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:var(--c-post)"></span>POST · criar
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:var(--c-put)"></span>PUT · atualizar
+    </div>
+    <div class="legend-item">
+      <span class="legend-swatch" style="background:var(--c-del)"></span>DELETE · remover
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+const $ = (sel) => document.querySelector(sel);
+
+const list    = $('#task-list');
+const empty   = $('#empty-msg');
+const error   = $('#error-msg');
+const form    = $('#form-create');
+const input   = $('#input-titulo');
+
+let filtro = 'todas';
+let tasks  = [];
+
+function showError(msg) {
+  error.textContent = msg;
+  error.hidden = false;
+}
+function clearError() {
+  error.hidden = true;
+  error.textContent = '';
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  const [d, t] = iso.split(' ');
+  return `${d} · ${t}`;
+}
+
+async function carregar() {
+  clearError();
+  try {
+    const r = await fetch(`${API}/tasks`);
+    if (!r.ok) throw new Error(`GET /tasks → ${r.status}`);
+    tasks = await r.json();
+    render();
+  } catch (e) {
+    showError(`Falha ao carregar: ${e.message}. O servidor da API está rodando?`);
+  }
+}
+
+async function criar(titulo) {
+  const r = await fetch(`${API}/tasks`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ titulo, concluida: false })
+  });
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(body.erro || `POST /tasks → ${r.status}`);
+  }
+  return r.json();
+}
+
+async function atualizar(id, patch) {
+  const r = await fetch(`${API}/tasks/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch)
+  });
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(body.erro || `PUT /tasks/${id} → ${r.status}`);
+  }
+  return r.json();
+}
+
+async function remover(id) {
+  const r = await fetch(`${API}/tasks/${id}`, { method: 'DELETE' });
+  if (!r.ok) {
+    const body = await r.json().catch(() => ({}));
+    throw new Error(body.erro || `DELETE /tasks/${id} → ${r.status}`);
+  }
+  return r.json();
+}
+
+function render() {
+  const visiveis = tasks.filter(t => {
+    if (filtro === 'pendentes')  return !t.concluida;
+    if (filtro === 'concluidas') return  t.concluida;
+    return true;
+  });
+
+  list.innerHTML = '';
+
+  if (visiveis.length === 0) {
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+
+  for (const t of visiveis) {
+    list.appendChild(renderItem(t));
+  }
+}
+
+function renderItem(t) {
+  const li = document.createElement('li');
+  li.className = 'task' + (t.concluida ? ' done' : '');
+  li.dataset.id = t.id;
+
+  const check = document.createElement('button');
+  check.className = 'check';
+  check.setAttribute('aria-pressed', String(!!t.concluida));
+  check.title = t.concluida ? 'Marcar como pendente' : 'Marcar como concluída';
+  check.addEventListener('click', () => onToggle(t));
+  li.appendChild(check);
+
+  const tituloCol = document.createElement('div');
+  const title = document.createElement('div');
+  title.className = 'title';
+  title.textContent = t.titulo;
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = `id ${t.id} · criada ${formatDate(t.criada_em)}` +
+                     (t.atualizada_em ? ` · atualizada ${formatDate(t.atualizada_em)}` : '');
+  tituloCol.appendChild(title);
+  tituloCol.appendChild(meta);
+  li.appendChild(tituloCol);
+
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = t.concluida ? 'FEITA' : 'A FAZER';
+  li.appendChild(badge);
+
+  const edit = document.createElement('button');
+  edit.className = 'icon-btn';
+  edit.title = 'Editar título';
+  edit.innerHTML = '<svg viewBox="0 0 24 24"><path d="M14 4l6 6L9 21H3v-6L14 4z"/></svg>';
+  edit.addEventListener('click', () => onEdit(li, t, title));
+  li.appendChild(edit);
+
+  const del = document.createElement('button');
+  del.className = 'icon-btn del';
+  del.title = 'Remover';
+  del.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>';
+  del.addEventListener('click', () => onDelete(t));
+  li.appendChild(del);
+
+  return li;
+}
+
+async function onToggle(t) {
+  try {
+    const atualizada = await atualizar(t.id, { concluida: !t.concluida });
+    Object.assign(t, atualizada);
+    render();
+  } catch (e) { showError(e.message); }
+}
+
+async function onDelete(t) {
+  if (!confirm(`Remover a tarefa "${t.titulo}"?`)) return;
+  try {
+    await remover(t.id);
+    tasks = tasks.filter(x => x.id !== t.id);
+    render();
+  } catch (e) { showError(e.message); }
+}
+
+function onEdit(li, t, titleEl) {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'edit-input';
+  input.value = t.titulo;
+  titleEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let salvou = false;
+  const commit = async () => {
+    if (salvou) return;
+    salvou = true;
+    const novo = input.value.trim();
+    if (!novo || novo === t.titulo) {
+      input.replaceWith(titleEl);
+      return;
+    }
+    try {
+      const atualizada = await atualizar(t.id, { titulo: novo });
+      Object.assign(t, atualizada);
+      titleEl.textContent = t.titulo;
+      input.replaceWith(titleEl);
+    } catch (e) {
+      showError(e.message);
+      input.replaceWith(titleEl);
+    }
+  };
+  input.addEventListener('blur', commit);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') input.blur();
+    if (e.key === 'Escape') { salvou = true; input.replaceWith(titleEl); }
+  });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const titulo = input.value.trim();
+  if (!titulo) return;
+  try {
+    const criada = await criar(titulo);
+    tasks.push(criada);
+    input.value = '';
+    render();
+  } catch (err) { showError(err.message); }
+});
+
+document.querySelectorAll('[data-filter]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    filtro = btn.dataset.filter;
+    document.querySelectorAll('[data-filter]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b === btn)));
+    render();
+  });
+});
+
+document.querySelectorAll('[data-theme-set]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.themeSet;
+    if (v === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', v);
+  });
+});
+
+carregar();
+</script>
+</body>
+</html>

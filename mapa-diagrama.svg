@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 640" role="img"
+     aria-label="Mapa conceitual: rotas da API de Tarefas"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+
+  <!-- ============ STYLE ============ -->
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#898781"/>
+    </marker>
+    <style>
+      .ink        { fill: #0b0b0b; }
+      .ink-2      { fill: #52514e; }
+      .muted      { fill: #898781; }
+      .surface    { fill: #fcfcfb; }
+      .rule       { stroke: #e1e0d9; }
+
+      .root-card rect { fill: #0b0b0b; }
+      .root-card .route { fill: #fcfcfb; }
+      .root-card .method, .root-card .desc { fill: #c3c2b7; }
+
+      .card rect { fill: #fcfcfb; stroke-width: 1.5; }
+      .card .route { fill: #0b0b0b; }
+      .card .desc  { fill: #52514e; }
+
+      .method { font-size: 11px; font-weight: 600; letter-spacing: .04em; }
+      .route  { font-size: 14px; font-weight: 500; }
+      .desc   { font-size: 11px; font-weight: 400; }
+      .label-axis { font-size: 10px; font-weight: 500; letter-spacing: .06em;
+                    text-transform: uppercase; fill: #898781; }
+
+      .edge  { fill: none; stroke: #c3c2b7; stroke-width: 1.25; }
+      .edge-dash { fill: none; stroke: #898781; stroke-width: 1; stroke-dasharray: 3 3; }
+
+      /* Per-method colors (categorical, validated palette) */
+      .m-get  .card rect, .m-get  rect.card-rect { stroke: #2a78d6; }
+      .m-get  .method { fill: #2a78d6; }
+      .m-post .card rect, .m-post rect.card-rect { stroke: #eb6834; }
+      .m-post .method { fill: #eb6834; }
+      .m-put  .card rect, .m-put  rect.card-rect { stroke: #1baf7a; }
+      .m-put  .method { fill: #1baf7a; }
+      .m-del  .card rect, .m-del  rect.card-rect { stroke: #eda100; }
+      .m-del  .method { fill: #eda100; }
+    </style>
+  </defs>
+
+  <!-- background (matches slide) -->
+  <rect x="0" y="0" width="1080" height="640" fill="#fcfcfb"/>
+
+  <!-- ===== ROOT: API ===== -->
+  <g class="root-card">
+    <rect x="430" y="30" width="220" height="74" rx="14" ry="14"
+          fill="#0b0b0b" stroke="#0b0b0b"/>
+    <text class="method" x="540" y="56"  text-anchor="middle"
+          style="fill:#c3c2b7">ENDPOINT RAIZ</text>
+    <text class="route"  x="540" y="78"  text-anchor="middle"
+          style="fill:#fcfcfb">GET /</text>
+    <text class="desc"   x="540" y="96"  text-anchor="middle"
+          style="fill:#c3c2b7">menu de ajuda</text>
+  </g>
+
+  <!-- ===== BRANCHES: 4 methods ===== -->
+  <!-- GET -->
+  <g class="card m-get">
+    <rect class="card-rect" x="70"  y="200" width="190" height="74" rx="12" ry="12"
+          fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+    <text class="method" x="165" y="226" text-anchor="middle" fill="#2a78d6">GET</text>
+    <text class="route"  x="165" y="247" text-anchor="middle" fill="#0b0b0b">/tasks</text>
+    <text class="desc"   x="165" y="263" text-anchor="middle" fill="#52514e">listar todas</text>
+  </g>
+
+  <!-- POST -->
+  <g class="card m-post">
+    <rect class="card-rect" x="320" y="200" width="190" height="74" rx="12" ry="12"
+          fill="#fcfcfb" stroke="#eb6834" stroke-width="1.5"/>
+    <text class="method" x="415" y="226" text-anchor="middle" fill="#eb6834">POST</text>
+    <text class="route"  x="415" y="247" text-anchor="middle" fill="#0b0b0b">/tasks</text>
+    <text class="desc"   x="415" y="263" text-anchor="middle" fill="#52514e">criar nova</text>
+  </g>
+
+  <!-- PUT -->
+  <g class="card m-put">
+    <rect class="card-rect" x="570" y="200" width="190" height="74" rx="12" ry="12"
+          fill="#fcfcfb" stroke="#1baf7a" stroke-width="1.5"/>
+    <text class="method" x="665" y="226" text-anchor="middle" fill="#1baf7a">PUT</text>
+    <text class="route"  x="665" y="247" text-anchor="middle" fill="#0b0b0b">/tasks/{id}</text>
+    <text class="desc"   x="665" y="263" text-anchor="middle" fill="#52514e">atualizar existente</text>
+  </g>
+
+  <!-- DELETE -->
+  <g class="card m-del">
+    <rect class="card-rect" x="820" y="200" width="190" height="74" rx="12" ry="12"
+          fill="#fcfcfb" stroke="#eda100" stroke-width="1.5"/>
+    <text class="method" x="915" y="226" text-anchor="middle" fill="#eda100">DELETE</text>
+    <text class="route"  x="915" y="247" text-anchor="middle" fill="#0b0b0b">/tasks/{id}</text>
+    <text class="desc"   x="915" y="263" text-anchor="middle" fill="#52514e">remover</text>
+  </g>
+
+  <!-- ===== CONNECTORS: root -> methods ===== -->
+  <path class="edge" d="M500,104 C 500,140 165,160 165,200" marker-end="url(#arrow)"/>
+  <path class="edge" d="M540,104 C 540,150 415,160 415,200" marker-end="url(#arrow)"/>
+  <path class="edge" d="M580,104 C 580,140 665,160 665,200" marker-end="url(#arrow)"/>
+  <path class="edge" d="M620,104 C 620,140 915,160 915,200" marker-end="url(#arrow)"/>
+
+  <!-- ===== LEAF EXAMPLES ===== -->
+  <!-- GET example -->
+  <g class="card m-get">
+    <rect class="card-rect" x="40"  y="380" width="250" height="110" rx="10" ry="10"
+          fill="#fcfcfb" stroke="#2a78d6" stroke-width="1.5"/>
+    <text class="method" x="165" y="404" text-anchor="middle" fill="#2a78d6">EXEMPLO GET</text>
+    <text class="route"  x="165" y="424" text-anchor="middle" fill="#0b0b0b">GET /tasks/1</text>
+    <text class="desc"   x="55"  y="448" fill="#52514e">→ 200 com a task 1 em JSON</text>
+    <text class="desc"   x="55"  y="464" fill="#52514e">→ 404 se o id não existir</text>
+    <text class="desc"   x="55"  y="480" fill="#52514e">curl http://…/tasks/1</text>
+  </g>
+
+  <!-- POST example -->
+  <g class="card m-post">
+    <rect class="card-rect" x="320" y="380" width="250" height="110" rx="10" ry="10"
+          fill="#fcfcfb" stroke="#eb6834" stroke-width="1.5"/>
+    <text class="method" x="445" y="404" text-anchor="middle" fill="#eb6834">EXEMPLO POST</text>
+    <text class="route"  x="445" y="424" text-anchor="middle" fill="#0b0b0b">POST /tasks</text>
+    <text class="desc"   x="335" y="448" fill="#52514e">body: { "titulo": "Estudar",</text>
+    <text class="desc"   x="335" y="464" fill="#52514e">       "concluida": false }</text>
+    <text class="desc"   x="335" y="480" fill="#52514e">→ 201 com a task criada + id</text>
+  </g>
+
+  <!-- PUT example -->
+  <g class="card m-put">
+    <rect class="card-rect" x="600" y="380" width="250" height="110" rx="10" ry="10"
+          fill="#fcfcfb" stroke="#1baf7a" stroke-width="1.5"/>
+    <text class="method" x="725" y="404" text-anchor="middle" fill="#1baf7a">EXEMPLO PUT</text>
+    <text class="route"  x="725" y="424" text-anchor="middle" fill="#0b0b0b">PUT /tasks/1</text>
+    <text class="desc"   x="615" y="448" fill="#52514e">body: { "concluida": true }</text>
+    <text class="desc"   x="615" y="464" fill="#52514e">→ 200 com a task atualizada</text>
+    <text class="desc"   x="615" y="480" fill="#52514e">→ 400 se faltar o id na URL</text>
+  </g>
+
+  <!-- DELETE example -->
+  <g class="card m-del">
+    <rect class="card-rect" x="880" y="380" width="170" height="110" rx="10" ry="10"
+          fill="#fcfcfb" stroke="#eda100" stroke-width="1.5"/>
+    <text class="method" x="965" y="404" text-anchor="middle" fill="#eda100">EXEMPLO DELETE</text>
+    <text class="route"  x="965" y="424" text-anchor="middle" fill="#0b0b0b">DELETE /tasks/1</text>
+    <text class="desc"   x="965" y="448" text-anchor="middle" fill="#52514e">→ 200 OK</text>
+    <text class="desc"   x="965" y="464" text-anchor="middle" fill="#52514e">→ 404 se não existe</text>
+    <text class="desc"   x="965" y="480" text-anchor="middle" fill="#52514e">corpo vazio</text>
+  </g>
+
+  <!-- ===== CONNECTORS: methods -> leaves ===== -->
+  <path class="edge" d="M165,274 L165,380" marker-end="url(#arrow)"/>
+  <path class="edge" d="M445,274 L445,380" marker-end="url(#arrow)"/>
+  <path class="edge" d="M725,274 L725,380" marker-end="url(#arrow)"/>
+  <path class="edge" d="M915,274 L915,380" marker-end="url(#arrow)"/>
+
+  <!-- ===== Axis labels (left side, vertical) ===== -->
+  <text class="label-axis" x="22" y="242"
+        transform="rotate(-90 22 242)">leitura</text>
+  <text class="label-axis" x="22" y="416"
+        transform="rotate(-90 22 416)">escrita</text>
+
+  <!-- ===== Datasource annotation ===== -->
+  <g>
+    <rect x="380" y="540" width="320" height="74" rx="12" ry="12"
+          fill="none" stroke="#e1e0d9" stroke-dasharray="4 4"/>
+    <text class="method" x="540" y="566" text-anchor="middle" fill="#52514e">PERSISTÊNCIA</text>
+    <text class="route"  x="540" y="586" text-anchor="middle" fill="#0b0b0b">data/tasks.json</text>
+    <text class="desc"   x="540" y="604" text-anchor="middle" fill="#52514e">única lista · sem listas/coleções</text>
+  </g>
+
+  <path class="edge-dash" d="M540,490 L540,540" marker-end="url(#arrow)"/>
+</svg>
