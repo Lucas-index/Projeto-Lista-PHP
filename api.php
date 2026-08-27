@@ -1,4 +1,3 @@
-
 <?php
 /**
  * API REST de Tarefas (To-Do List)
